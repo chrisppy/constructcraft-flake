@@ -1,0 +1,50 @@
+{
+  "$declared": {
+    "constructcraft": "github:francisreboucas/constructcraft",
+    "devfmt": "github:red-oxide/devfmt",
+    "nixpkgs": "github:NixOS/nixpkgs/nixos-unstable",
+    "tack": "github:manic-systems/tack"
+  },
+  "constructcraft": {
+    "type": "github",
+    "owner": "francisreboucas",
+    "repo": "constructcraft",
+    "rev": "bdf612aa2b01cd5cdea49667e3a303c579d787f1",
+    "narHash": "sha256-zAIKjq83I2qxtWrQp43kzSZnQHrDZ7HJTZeLsSnAlBM=",
+    "lastModified": 1797008269,
+    "archive": {
+      "hash": "sha256-SqDLJ6ACRA/SFxqbIX3RfWSz9JKnETORvVXRPrHC/tI=",
+      "outHash": "sha256-574hsITVGEQQLLCJPWHemJet8d9oaoG/Zoq/1tgYwfo="
+    },
+    "public": true,
+    "tag": "v0.17.0",
+    "version": "0.17.0"
+  },
+  "devfmt": {
+    "type": "github",
+    "owner": "red-oxide",
+    "repo": "devfmt",
+    "rev": "1f1377f8bfcd983e9707c877be21c0e0ff0b0238",
+    "narHash": "sha256-xCuyKmcMjlWzlEFVJC/9b0BRokz7xispFiwLHqJFECY=",
+    "lastModified": 1797421546,
+    "public": true
+  },
+  "nixpkgs": {
+    "type": "github",
+    "owner": "NixOS",
+    "repo": "nixpkgs",
+    "rev": "0e38b80e89954d74990f056730ca713b6d95cdd6",
+    "narHash": "sha256-9v7b6pvlx1WyNgmmyRbquy/NZUev21epOQBK3x6jFUM=",
+    "lastModified": 1797333387,
+    "public": true
+  },
+  "tack": {
+    "type": "github",
+    "owner": "manic-systems",
+    "repo": "tack",
+    "rev": "9402a3b42d9638ab71c08a074e4755730ecb7a61",
+    "narHash": "sha256-dxoyn56hF0karF5GHImcaacMRMTEgOBUMczB423ih1U=",
+    "lastModified": 1796864130,
+    "public": true
+  }
+}

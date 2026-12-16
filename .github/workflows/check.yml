@@ -1,0 +1,27 @@
+name: Check
+
+# nix flake check, which also builds ConstructCraft. Pushes to
+# master upload the build to the red-oxide Cachix, so hosts download it.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+  # The Update tack pins workflow pushes with GITHUB_TOKEN, which doesn't
+  # trigger `push`, so check its lock updates when it finishes.
+  workflow_run:
+    workflows: [Update tack pins]
+    types: [completed]
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: red-oxide/github-workflows/.github/workflows/check.yml@master
+    with:
+      cachix: red-oxide
+    secrets:
+      CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}

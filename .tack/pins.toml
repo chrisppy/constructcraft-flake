@@ -1,0 +1,25 @@
+# tack pins. `tack update` relocks pins.lock.json; nix only reads the lock.
+# https://github.com/manic-systems/tack
+
+# Lets a project that pins this flake with tack reach these pins with
+# `follows` (ridgeline does, for nixpkgs and devfmt).
+[tack]
+recomposable = true
+
+[inputs.nixpkgs]
+url = "github:NixOS/nixpkgs/nixos-unstable"
+
+[inputs.devfmt]
+follows = { nixpkgs = "nixpkgs" }
+url     = "github:red-oxide/devfmt"
+
+# ConstructCraft's source, at its newest release tag.
+[inputs.constructcraft]
+tag  = "v{version}"
+type = "fetch"
+url  = "github:francisreboucas/constructcraft"
+
+# The `tack` CLI, for the dev shell (`just update` runs it from there).
+[inputs.tack]
+follows = { nixpkgs = "nixpkgs" }
+url     = "github:manic-systems/tack"
