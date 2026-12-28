@@ -9,16 +9,16 @@
     "type": "github",
     "owner": "francisreboucas",
     "repo": "constructcraft",
-    "rev": "f29b9db9148908b14758f6accefc9e4b56ef31b1",
-    "narHash": "sha256-M+4vE6Msox9uS6NhLnh/QIAaQv3KSfbOu3nJO0Y9bF0=",
-    "lastModified": 1798313744,
+    "rev": "be32616f99ffc28aade0bc05667029f62cfa3563",
+    "narHash": "sha256-zz5tFayvgd5nCD6WSiLKaKCJ87oLKMBQnxMRXuMCMZE=",
+    "lastModified": 1798411667,
     "archive": {
-      "hash": "sha256-l3HZmOdgSvpikV1rgrdAiSGJI/BPrezdFdlp/dF3KeU=",
-      "outHash": "sha256-SbqwJ8nDZq9yFdgVszz7plDrZr7V4SKLukMCW5YJo90="
+      "hash": "sha256-50GnoXt658ARrUkNxx+rnMMwaiMW5ks3dB4DkEAhV+M=",
+      "outHash": "sha256-p3jBaEPjovgoPfjxCBOMB9kwIlt8GsdppH03MgmXjZ4="
     },
     "public": true,
-    "tag": "v0.18.0",
-    "version": "0.18.0"
+    "tag": "v0.18.1",
+    "version": "0.18.1"
   },
   "devfmt": {
     "type": "github",
