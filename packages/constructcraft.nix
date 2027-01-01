@@ -16,7 +16,14 @@
   libxrandr,
   vulkan-loader,
   wayland,
+  writeText,
   src,
+  # Color tokens for ConstructCraft's dark palette (or its light one, with
+  # `dark = false`): { accent = "#rrggbb"; ... }, by the field names of
+  # `Palette` in crates/cc_app/src/theme.rs. twinight's
+  # lib.base24.apps.constructcraft gives them from a theme. Unset fields keep
+  # ConstructCraft's colors.
+  palette ? null,
 }:
 let
   manifest = lib.importTOML "${src}/Cargo.toml";
@@ -33,6 +40,56 @@ let
     vulkan-loader
     wayland
   ];
+
+  # theme.rs with one palette's colors replaced. The palettes are consts, so
+  # this is done on the source; a field it can't find (say, renamed
+  # upstream) fails the evaluation instead of being skipped.
+  themeFile = "crates/cc_app/src/theme.rs";
+  recolored =
+    let
+      text = builtins.readFile "${src}/${themeFile}";
+      const = if palette.dark or true then "DARK" else "LIGHT";
+      start = "pub const ${const}: Palette = Palette {\n";
+      halves = lib.splitString start text;
+      rest = lib.splitString "\n};" (builtins.elemAt halves 1);
+      body = lib.splitString "\n" (builtins.head rest);
+      tokens = removeAttrs palette [ "dark" ];
+
+      fieldOf = line: builtins.match "    ([a-z_]+): .*," line;
+      rgb =
+        color:
+        let
+          m = builtins.match "#([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})" color;
+        in
+        if m == null then
+          throw "constructcraft-flake: palette colors are \"#rrggbb\", not ${color}"
+        else
+          "Color32::from_rgb(${lib.concatMapStringsSep ", " (c: "0x${lib.toUpper c}") m})";
+      recolor =
+        line:
+        let
+          field = fieldOf line;
+        in
+        if field != null && tokens ? ${builtins.head field} then
+          "    ${builtins.head field}: ${rgb tokens.${builtins.head field}},"
+        else
+          line;
+
+      known = map builtins.head (lib.filter (f: f != null) (map fieldOf body));
+      unknown = lib.subtractLists known (builtins.attrNames tokens);
+    in
+    if builtins.length halves != 2 then
+      throw "constructcraft-flake: can't find the ${const} palette in ${themeFile}"
+    else if unknown != [ ] then
+      throw "constructcraft-flake: ConstructCraft's palette has no ${lib.concatStringsSep ", " unknown}"
+    else
+      writeText "theme.rs" (
+        builtins.head halves
+        + start
+        + lib.concatStringsSep "\n" (map recolor body)
+        + "\n};"
+        + lib.concatStringsSep "\n};" (builtins.tail rest)
+      );
 in
 rustPlatform.buildRustPackage {
   pname = "constructcraft";
@@ -40,6 +97,10 @@ rustPlatform.buildRustPackage {
   inherit src;
 
   cargoLock.lockFile = "${src}/Cargo.lock";
+
+  postPatch = lib.optionalString (palette != null) ''
+    cp ${recolored} ${themeFile}
+  '';
 
   cargoBuildFlags = [
     "-p"
