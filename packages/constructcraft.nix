@@ -91,71 +91,76 @@ let
         + lib.concatStringsSep "\n};" (builtins.tail rest)
       );
 in
-rustPlatform.buildRustPackage {
-  pname = "constructcraft";
-  inherit (manifest.workspace.package) version;
-  inherit src;
+rustPlatform.buildRustPackage (
+  {
+    pname = "constructcraft";
+    inherit (manifest.workspace.package) version;
+    inherit src;
 
-  cargoLock.lockFile = "${src}/Cargo.lock";
+    cargoLock.lockFile = "${src}/Cargo.lock";
 
-  postPatch = lib.optionalString (palette != null) ''
-    cp ${recolored} ${themeFile}
-  '';
+    cargoBuildFlags = [
+      "-p"
+      "cc_app"
+      "-p"
+      "cc_cli"
+    ];
 
-  cargoBuildFlags = [
-    "-p"
-    "cc_app"
-    "-p"
-    "cc_cli"
-  ];
+    nativeBuildInputs = [
+      desktop-file-utils
+      makeWrapper
+      pkg-config
+    ];
 
-  nativeBuildInputs = [
-    desktop-file-utils
-    makeWrapper
-    pkg-config
-  ];
+    buildInputs = runtimeLibs;
 
-  buildInputs = runtimeLibs;
+    # Upstream's CI runs the tests; some need a GPU. The install check below
+    # runs the built ccad instead.
+    doCheck = false;
 
-  # Upstream's CI runs the tests; some need a GPU. The install check below
-  # runs the built ccad instead.
-  doCheck = false;
+    # The same files as upstream's packaging/linux/install-tree.sh.
+    postInstall = ''
+      install -Dm644 packaging/linux/constructcraft.desktop -t $out/share/applications
+      install -Dm644 packaging/linux/constructcraft.xml -t $out/share/mime/packages
+      install -Dm644 assets/icons/app-icon-256.png \
+        $out/share/icons/hicolor/256x256/apps/constructcraft.png
+      install -Dm644 assets/icons/app-icon.png \
+        $out/share/icons/hicolor/512x512/apps/constructcraft.png
+      desktop-file-validate $out/share/applications/constructcraft.desktop
+    '';
 
-  # The same files as upstream's packaging/linux/install-tree.sh.
-  postInstall = ''
-    install -Dm644 packaging/linux/constructcraft.desktop -t $out/share/applications
-    install -Dm644 packaging/linux/constructcraft.xml -t $out/share/mime/packages
-    install -Dm644 assets/icons/app-icon-256.png \
-      $out/share/icons/hicolor/256x256/apps/constructcraft.png
-    install -Dm644 assets/icons/app-icon.png \
-      $out/share/icons/hicolor/512x512/apps/constructcraft.png
-    desktop-file-validate $out/share/applications/constructcraft.desktop
-  '';
+    # Nix updates the app, so its daily update check is off by default.
+    postFixup = ''
+      for bin in constructcraft ccad; do
+        wrapProgram $out/bin/$bin \
+          --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath runtimeLibs} \
+          --set-default CONSTRUCTCAD_NO_UPDATE_CHECK 1
+      done
+    '';
 
-  # Nix updates the app, so its daily update check is off by default.
-  postFixup = ''
-    for bin in constructcraft ccad; do
-      wrapProgram $out/bin/$bin \
-        --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath runtimeLibs} \
-        --set-default CONSTRUCTCAD_NO_UPDATE_CHECK 1
-    done
-  '';
+    doInstallCheck = true;
+    installCheckPhase = ''
+      runHook preInstallCheck
+      export HOME=$TMPDIR
+      $out/bin/ccad --version | grep -F ${manifest.workspace.package.version}
+      $out/bin/ccad commands | grep -F truss_create
+      runHook postInstallCheck
+    '';
 
-  doInstallCheck = true;
-  installCheckPhase = ''
-    runHook preInstallCheck
-    export HOME=$TMPDIR
-    $out/bin/ccad --version | grep -F ${manifest.workspace.package.version}
-    $out/bin/ccad commands | grep -F truss_create
-    runHook postInstallCheck
-  '';
-
-  meta = {
-    description = "Open source BIM authoring app, with a command line and MCP server";
-    homepage = "https://constructcraft.net/";
-    changelog = "https://github.com/francisreboucas/constructcraft/blob/v${manifest.workspace.package.version}/CHANGELOG.md";
-    license = lib.licenses.gpl3Plus;
-    mainProgram = "constructcraft";
-    platforms = lib.platforms.linux;
-  };
-}
+    meta = {
+      description = "Open source BIM authoring app, with a command line and MCP server";
+      homepage = "https://constructcraft.net/";
+      changelog = "https://github.com/francisreboucas/constructcraft/blob/v${manifest.workspace.package.version}/CHANGELOG.md";
+      license = lib.licenses.gpl3Plus;
+      mainProgram = "constructcraft";
+      platforms = lib.platforms.linux;
+    };
+  }
+  # Only with a palette, so the default package stays the same derivation
+  # (and cached) as before.
+  // lib.optionalAttrs (palette != null) {
+    postPatch = ''
+      cp ${recolored} ${themeFile}
+    '';
+  }
+)
