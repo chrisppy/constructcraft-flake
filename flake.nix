@@ -37,6 +37,9 @@
             default = config.packages.constructcraft;
             constructcraft = pkgs.callPackage ./packages/constructcraft.nix {
               src = inputs.constructcraft;
+              # Set here: nixpkgs has a package named palette, which
+              # callPackage would pass in otherwise.
+              palette = null;
             };
           };
 

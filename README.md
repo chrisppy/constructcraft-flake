@@ -30,6 +30,25 @@ url     = "github:chrisppy/constructcraft-flake"
 
 Then install `constructcraft-flake.packages.${system}.default`.
 
+## Colors
+
+ConstructCraft builds its light and dark palettes in, so the package takes a
+`palette` override that replaces one of them at build time: color tokens by the
+field names of `Palette` in `crates/cc_app/src/theme.rs`, as `"#rrggbb"`, and
+`dark = false` to replace the light palette instead of the dark one. Fields you
+leave out keep ConstructCraft's colors, and a field it doesn't have fails the
+evaluation. [twinight](https://github.com/red-oxide/twinight) gives them from a
+base24 theme:
+
+```nix
+constructcraft-flake.packages.${system}.default.override {
+  palette = twinight.lib.base24.apps.constructcraft twinight.lib.base24.themes.harbor;
+}
+```
+
+Then pick that palette (Dark, or Light for a light theme) in ConstructCraft's
+preferences.
+
 ## Updating
 
 Inputs are pinned with [tack](https://github.com/manic-systems/tack) in `.tack/`

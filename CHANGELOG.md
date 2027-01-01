@@ -8,6 +8,14 @@ Unreleased. Routine pin updates and formatting commits are left out.
 
 ## Unreleased
 
+### 2027-01-01
+
+#### Added
+
+- A `palette` override that replaces ConstructCraft's dark (or light) color
+  palette at build time, for themes such as twinight's
+  `lib.base24.apps.constructcraft`.
+
 ### 2026-12-16
 
 #### Added
